@@ -9,7 +9,11 @@ import {
   TicketEntity,
   RespuestaTicketEntity,
 } from '../../domain/ticket.entity';
-import { TicketsMapper } from '../../presentation/mappers/tickets.mapper';
+import {
+  TicketsMapper,
+  fechaTicketDesdeSql,
+  ticketGuardaRelojLocal,
+} from '../../presentation/mappers/tickets.mapper';
 import { nombreEncargadoVisible } from '../../application/asignar-encargado-tipo-soporte';
 
 const DEFAULT_PAGE = 1;
@@ -137,13 +141,15 @@ export class TicketPrismaRepository implements ITicketRepository {
     `;
     const row = result[0];
     if (!row) return null;
+    const relojLocal = ticketGuardaRelojLocal(row.sede);
     return new TicketEntity({
       id: Number(row.id_ticket),
       tipo_soporte: row.tipo_soporte,
       descripcion: row.descripcion || '',
       prioridad: row.prioridad || '',
       estado: row.estado,
-      fecha_creacion: row.fecha_creacion || new Date(),
+      fecha_creacion:
+        fechaTicketDesdeSql(row.fecha_creacion, relojLocal) ?? new Date(),
       usuario_id: Number(row.usuario),
       nombre_usuario: row.nombre_usuario || '',
       encargado_id: row.encargado ? Number(row.encargado) : undefined,
