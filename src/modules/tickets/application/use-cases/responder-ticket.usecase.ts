@@ -104,6 +104,7 @@ export class ResponderTicketUseCase {
     );
     const html = plantillaCorreoTicket({
       asunto: this.escapeHtml(context.descripcion),
+      ticketId,
       respuestasHtml,
       rutaTicket: rutaVerTicket({
         fidPerfil: context.fid_perfil,
