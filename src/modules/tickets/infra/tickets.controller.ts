@@ -10,8 +10,9 @@ import {
   UploadedFile,
   BadRequestException,
   UseGuards,
+  UseFilters,
   Req,
-  Redirect,
+  Res,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { TicketFacade } from '../application/ticket.facade';
@@ -22,9 +23,17 @@ import {
   ReasignarTicketDto,
 } from '../application/dto/create-ticket.dto';
 import { reponderTicketDto } from '../application/dto/update-ticket.dto';
+import type { Response } from 'express';
 import { diskStorage } from 'multer';
 import { join } from 'path';
 import * as fs from 'fs';
+import {
+  MSG_ADJUNTO_TICKET_TIPO,
+  TICKET_ADJUNTO_MAX_BYTES,
+  adjuntoTicketPermitido,
+} from '../application/adjunto-ticket';
+import { enviarExcelDesdeUrl } from './enviar-excel-adjunto';
+import { TicketAdjuntoPesoFilter } from './ticket-adjunto-peso.filter';
 
 type TicketAuthRequest = {
   user?: { nit?: string | number; role?: string | number };
@@ -42,6 +51,7 @@ export class TicketController {
    * Va detrás del mismo proxy /api que el resto de tickets.
    */
   @Post('upload')
+  @UseFilters(TicketAdjuntoPesoFilter)
   @UseInterceptors(
     FileInterceptor('file', {
       storage: diskStorage({
@@ -60,23 +70,12 @@ export class TicketController {
         },
       }),
       fileFilter: (_req, file, cb) => {
-        const allowed = [
-          'application/pdf',
-          'image/png',
-          'image/jpeg',
-          'image/jpg',
-        ];
-        if (!allowed.includes(file.mimetype)) {
-          return cb(
-            new Error(
-              'Tipo de archivo no permitido. Solo se permiten PNG, JPG y PDF',
-            ),
-            false,
-          );
+        if (!adjuntoTicketPermitido(file.originalname, file.mimetype)) {
+          return cb(new BadRequestException(MSG_ADJUNTO_TICKET_TIPO), false);
         }
         cb(null, true);
       },
-      limits: { fileSize: 5 * 1024 * 1024 },
+      limits: { fileSize: TICKET_ADJUNTO_MAX_BYTES },
     }),
   )
   upload(@UploadedFile() file: Express.Multer.File) {
@@ -137,16 +136,21 @@ export class TicketController {
   }
 
   /**
-   * Si el archivo está en Nest (`public/uploads/tickets`) redirige a APP_URL.
-   * Si no, redirige al PHP (`TICKETS_LEGACY_BASE_URL/public/tickets`).
+   * Imagen y PDF redirigen para verse en el navegador.
+   * Excel se entrega como descarga, sin abrir otra ventana.
    */
   @Get('adjunto')
-  @Redirect()
-  adjunto(@Query('file') file?: string) {
-    return {
-      url: this.facade.resolverAdjunto(file),
-      statusCode: 302,
-    };
+  async adjunto(@Query('file') file: string | undefined, @Res() res: Response) {
+    const destino = this.facade.resolverAdjunto(file);
+    if (destino.modo === 'descarga') {
+      res.download(destino.ruta, destino.nombre);
+      return;
+    }
+    if (destino.modo === 'descarga-remota') {
+      await enviarExcelDesdeUrl(res, destino.url, destino.nombre);
+      return;
+    }
+    res.redirect(302, destino.url);
   }
 
   @Get(':id')

@@ -6,28 +6,33 @@ import {
   getTicketsLegacyPostventaBaseUrl,
 } from '../../../../core/config/env-urls';
 import {
+  destinoAdjuntoTicket,
   nombreAdjuntoTicket,
   rutaDiscoAdjuntoNueva,
   urlAdjuntoLegado,
   urlAdjuntoNuevaApp,
+  type DestinoAdjuntoTicket,
 } from '../adjunto-ticket';
 
 @Injectable()
 export class ResolverAdjuntoTicketUseCase {
   constructor(private readonly config: ConfigService) {}
 
-  execute(stored?: string): string {
+  execute(stored?: string): DestinoAdjuntoTicket {
     const nombre = nombreAdjuntoTicket(stored);
     if (!nombre) {
       throw new BadRequestException('Archivo de ticket inválido');
     }
-    const enNueva = existsSync(rutaDiscoAdjuntoNueva(process.cwd(), nombre));
-    if (enNueva) {
-      return urlAdjuntoNuevaApp(getAppBaseUrl(this.config), nombre);
-    }
-    return urlAdjuntoLegado(
-      getTicketsLegacyPostventaBaseUrl(this.config),
+    const rutaNueva = rutaDiscoAdjuntoNueva(process.cwd(), nombre);
+    return destinoAdjuntoTicket({
       nombre,
-    );
+      existeEnNueva: existsSync(rutaNueva),
+      rutaNueva,
+      urlNueva: urlAdjuntoNuevaApp(getAppBaseUrl(this.config), nombre),
+      urlLegado: urlAdjuntoLegado(
+        getTicketsLegacyPostventaBaseUrl(this.config),
+        nombre,
+      ),
+    });
   }
 }

@@ -1,9 +1,93 @@
 import {
+  MSG_ADJUNTO_TICKET_PESADO,
+  adjuntoTicketPermitido,
+  destinoAdjuntoTicket,
+  esExcelAdjuntoTicket,
   nombreAdjuntoTicket,
   rutaDiscoAdjuntoNueva,
   urlAdjuntoLegado,
   urlAdjuntoNuevaApp,
 } from './adjunto-ticket';
+
+describe('adjunto permitido', () => {
+  it('acepta excel por extensión aunque el navegador mande un mime genérico', () => {
+    expect(esExcelAdjuntoTicket('ventas.XLSX')).toBe(true);
+    expect(
+      adjuntoTicketPermitido('ventas.XLSX', 'application/octet-stream'),
+    ).toBe(true);
+    expect(
+      adjuntoTicketPermitido('libro.xls', 'application/vnd.ms-excel'),
+    ).toBe(true);
+  });
+
+  it('sigue aceptando png, jpg y pdf', () => {
+    expect(adjuntoTicketPermitido('foto.PNG', 'image/png')).toBe(true);
+    expect(adjuntoTicketPermitido('scan.pdf', 'application/pdf')).toBe(true);
+  });
+
+  it('rechaza excel con macros y otros tipos', () => {
+    expect(esExcelAdjuntoTicket('macro.xlsm')).toBe(false);
+    expect(
+      adjuntoTicketPermitido('macro.xlsm', 'application/octet-stream'),
+    ).toBe(false);
+    expect(
+      adjuntoTicketPermitido('notas.docx', 'application/octet-stream'),
+    ).toBe(false);
+  });
+
+  it('el aviso de archivo pesado indica el correo de sistemas', () => {
+    expect(MSG_ADJUNTO_TICKET_PESADO).toContain('sistemas@codiesel.co');
+    expect(MSG_ADJUNTO_TICKET_PESADO).toContain('5 MB');
+  });
+});
+
+describe('destino del adjunto', () => {
+  const base = {
+    existeEnNueva: true,
+    rutaNueva: '/app/public/uploads/tickets/reporte.xlsx',
+    urlNueva: 'http://localhost:4000/uploads/tickets/reporte.xlsx',
+    urlLegado: 'http://localhost:8080/postventa/public/tickets/reporte.xlsx',
+  };
+
+  it('entrega el excel local como descarga', () => {
+    expect(destinoAdjuntoTicket({ ...base, nombre: 'reporte.xlsx' })).toEqual({
+      modo: 'descarga',
+      ruta: base.rutaNueva,
+      nombre: 'reporte.xlsx',
+    });
+  });
+
+  it('pide el excel legado para descargarlo sin abrirlo', () => {
+    expect(
+      destinoAdjuntoTicket({
+        ...base,
+        nombre: 'reporte.xls',
+        existeEnNueva: false,
+      }),
+    ).toEqual({
+      modo: 'descarga-remota',
+      url: base.urlLegado,
+      nombre: 'reporte.xls',
+    });
+  });
+
+  it('deja la imagen y el pdf como redirección', () => {
+    expect(destinoAdjuntoTicket({ ...base, nombre: 'foto.png' })).toEqual({
+      modo: 'redirect',
+      url: base.urlNueva,
+    });
+    expect(
+      destinoAdjuntoTicket({
+        ...base,
+        nombre: 'scan.pdf',
+        existeEnNueva: false,
+      }),
+    ).toEqual({
+      modo: 'redirect',
+      url: base.urlLegado,
+    });
+  });
+});
 
 describe('nombreAdjuntoTicket', () => {
   it('acepta nombre legado', () => {
