@@ -16,6 +16,7 @@ import {
   ListarMensajesUseCase,
   UpdateEquipoSolicitudUseCase,
 } from '../application/use-cases/correctivo.usecase';
+import { ResolverImagenSolicitudUseCase } from '../application/use-cases/resolver-imagen-solicitud.usecase';
 import {
   ActualizarEquipoUseCase,
   CrearEquipoUseCase,
@@ -81,6 +82,7 @@ const USE_CASES = [
   ListarMensajesUseCase,
   AgregarMensajeUseCase,
   UpdateEquipoSolicitudUseCase,
+  ResolverImagenSolicitudUseCase,
   EventosPreventivoUseCase,
   ListadoPreventivoUseCase,
   GetOrdenPreventivoUseCase,

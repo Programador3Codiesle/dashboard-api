@@ -210,6 +210,19 @@ export class MantenimientoController {
     );
   }
 
+  /**
+   * Si el archivo está en public/mantenimiento/solicitudes, redirige ahí.
+   * Si lo subieron desde el legado, redirige a public/mantenimiento/solicitudes del PHP.
+   */
+  @Get('imagen-solicitud')
+  imagenSolicitud(
+    @Query('file') file: string | undefined,
+    @Res() res: Response,
+  ) {
+    const destino = this.facade.resolverImagenSolicitud(file);
+    res.redirect(302, destino.url);
+  }
+
   @Get('correctivo/catalogos')
   catalogoCorrectivo() {
     return this.facade.catalogoCorrectivo();

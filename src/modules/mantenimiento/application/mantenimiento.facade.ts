@@ -53,6 +53,7 @@ import {
   AutorizarRetiroPublicoUseCase,
   RechazarRetiroPublicoUseCase,
 } from './use-cases/retiro-publico.usecase';
+import { ResolverImagenSolicitudUseCase } from './use-cases/resolver-imagen-solicitud.usecase';
 
 export { parseHojaVidaBody } from './utils/parse-hoja-vida';
 
@@ -93,6 +94,7 @@ export class MantenimientoFacade {
     private readonly informePreventivoUc: InformePreventivoUseCase,
     private readonly informeCorrectivoUc: InformeCorrectivoUseCase,
     private readonly informeEquiposPreventivoUc: InformeEquiposPreventivoUseCase,
+    private readonly resolverImagenSolicitudUc: ResolverImagenSolicitudUseCase,
   ) {}
 
   catalogos() {
@@ -243,6 +245,10 @@ export class MantenimientoFacade {
 
   getSolicitud(id: number) {
     return this.getSolicitudUc.execute(id);
+  }
+
+  resolverImagenSolicitud(stored?: string) {
+    return this.resolverImagenSolicitudUc.execute(stored);
   }
 
   listarMensajes(id: number) {

@@ -130,10 +130,7 @@ export class ChecklistCarroPrismaRepository implements IChecklistCarroRepository
 
     const limiteRaw = filtros.limite ?? 10;
     const paginaRaw = filtros.pagina ?? 1;
-    const limit = Math.min(
-      Math.max(Math.floor(Number(limiteRaw)) || 10, 1),
-      100,
-    );
+    const limit = Math.max(Math.floor(Number(limiteRaw)) || 10, 1);
     const page = Math.max(Math.floor(Number(paginaRaw)) || 1, 1);
     const offset = (page - 1) * limit;
 
