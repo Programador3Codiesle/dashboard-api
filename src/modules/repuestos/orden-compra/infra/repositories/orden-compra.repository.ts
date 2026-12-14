@@ -48,7 +48,10 @@ export class OrdenCompraRepository {
     pagina?: number,
     limite?: number,
   ): Promise<OrdenCompraRow[]> {
-    const page = clampPageLimit(pagina, limite);
+    const page = limite != null ? clampPageLimit(pagina, limite) : null;
+    const corte = page
+      ? Prisma.sql`OFFSET ${page.offset} ROWS FETCH NEXT ${page.limite} ROWS ONLY`
+      : Prisma.empty;
     return this.prisma.$queryRaw<OrdenCompraRow[]>(Prisma.sql`
       SELECT numero AS numero_oc, bodega, proveedor,
         CONVERT(date, fecha) AS fecha_oc, notas, codigo, repuesto, cantidad,
@@ -60,8 +63,9 @@ export class OrdenCompraRepository {
         Autorizacion_costo_unitario AS autorizacion_costo_unitario,
         Autorizacion_disponibilidad AS autorizacion_disponibilidad,
         Autorizacion_movimiento AS autorizacion_movimiento,
-        Giron AS giron, Chevropartes AS chevropartes, Barranca AS barranca,
-        Rosita AS rosita, Villa AS villa, Solochevrolet AS solochevrolet,
+        SUM(Giron) AS giron, SUM(Chevropartes) AS chevropartes,
+        SUM(Barranca) AS barranca, SUM(Rosita) AS rosita, SUM(Villa) AS villa,
+        SUM(Solochevrolet) AS solochevrolet,
         stock_seguridad, estado
       FROM (
         SELECT aut.estado, c.*, r.stock_seguridad,
@@ -86,10 +90,9 @@ export class OrdenCompraRepository {
         costo_unitario, cantidad, costo_total, tipo, Vendedor, ultima_compra,
         ultima_venta, Autorizacion_cantidad, Autorizacion_costo_total,
         Autorizacion_costo_unitario, Autorizacion_disponibilidad,
-        Autorizacion_movimiento, stock_seguridad, estado,
-        Giron, Chevropartes, Barranca, Rosita, Villa, Solochevrolet
+        Autorizacion_movimiento, stock_seguridad, estado
       ORDER BY fecha DESC, numero ASC, bodega ASC
-      OFFSET ${page.offset} ROWS FETCH NEXT ${page.limite} ROWS ONLY
+      ${corte}
     `);
   }
 
