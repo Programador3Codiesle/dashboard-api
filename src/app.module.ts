@@ -59,6 +59,7 @@ import { IndicadoresModule } from './modules/indicadores/infra/indicadores.modul
 import { EncuestasModule } from './modules/encuestas/infra/encuestas.module';
 import { AuditoriaModule } from './modules/auditoria/infra/auditoria.module';
 import { MantenimientoModule } from './modules/mantenimiento/infra/mantenimiento.module';
+import { FiltroVinCampanasModule } from './modules/garantias/filtro-vin-campanas/infra/filtro-vin-campanas.module';
 
 @Module({
   imports: [
@@ -133,6 +134,7 @@ import { MantenimientoModule } from './modules/mantenimiento/infra/mantenimiento
     EncuestasModule,
     AuditoriaModule,
     MantenimientoModule,
+    FiltroVinCampanasModule,
   ],
   controllers: [AppController],
   providers: [

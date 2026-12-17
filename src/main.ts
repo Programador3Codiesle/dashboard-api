@@ -24,6 +24,7 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
     allowedHeaders: 'Content-Type,Authorization',
+    exposedHeaders: ['X-Filas-Entrada', 'X-Filas-Salida'],
   });
 
   app.use(
