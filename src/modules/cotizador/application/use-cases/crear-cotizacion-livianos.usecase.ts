@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { assertCampoBigIntCotizacion } from '../../domain/cotizador-campos-numericos';
 import {
   ICotizadorLivianosRepository,
   ManoObraCotizacionInput,
@@ -30,6 +31,18 @@ export class CrearCotizacionLivianosUseCase {
 
     const generalToSave: NuevaCotizacionLivianos = {
       ...dto.general,
+      nitCliente: assertCampoBigIntCotizacion(
+        dto.general.nitCliente,
+        'El documento del cliente',
+      ),
+      telfCliente: assertCampoBigIntCotizacion(
+        dto.general.telfCliente,
+        'El teléfono del cliente',
+      ),
+      usuario: assertCampoBigIntCotizacion(
+        dto.general.usuario,
+        'El usuario de la cotización',
+      ),
       fecha_creacion: now,
       fecha_agenda: fechaAgenda,
       estado: estadoCotizacion,

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { assertCampoBigIntCotizacion } from '../../domain/cotizador-campos-numericos';
 import {
   ICotizadorPesadosRepository,
   ManoObraCotizacionPesadosInput,
@@ -22,7 +23,23 @@ export class CrearCotizacionPesadosUseCase {
   async execute(
     dto: CrearCotizacionPesadosDTO,
   ): Promise<{ idCotizacion: number }> {
-    const idCotizacion = await this.repo.crearCotizacion(dto.general);
+    const generalToSave = {
+      ...dto.general,
+      nitCliente: assertCampoBigIntCotizacion(
+        dto.general.nitCliente,
+        'El documento del cliente',
+      ),
+      telfCliente: assertCampoBigIntCotizacion(
+        dto.general.telfCliente,
+        'El teléfono del cliente',
+      ),
+      usuario: assertCampoBigIntCotizacion(
+        dto.general.usuario,
+        'El usuario de la cotización',
+      ),
+    };
+
+    const idCotizacion = await this.repo.crearCotizacion(generalToSave);
     await this.repo.agregarRepuestosCotizacion(idCotizacion, dto.repuestos);
     await this.repo.agregarManoObraCotizacion(idCotizacion, dto.manoObra);
 
